@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskMaster — DevOps Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+    }
+    header {
+      background: #1e293b;
+      color: #fff;
+      width: 100%;
+      max-width: 640px;
+      border-radius: 12px 12px 0 0;
+      padding: 24px 28px 16px;
+    }
+    header h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; }
+    header p  { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border-radius: 100px;
+      padding: 2px 10px;
+      margin-top: 8px;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 640px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 24px 28px;
+    }
+    form.add-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    form.add-form input {
+      flex: 1;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    form.add-form input:focus { border-color: #6366f1; }
+    form.add-form button {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    form.add-form button:hover { background: #4f46e5; }
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-title {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+    .task-title.done {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .task-date { font-size: 0.75rem; color: #cbd5e1; white-space: nowrap; }
+    .btn-toggle, .btn-delete {
+      background: none;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-toggle { color: #6366f1; }
+    .btn-toggle:hover { background: #eef2ff; border-color: #6366f1; }
+    .btn-delete { color: #ef4444; }
+    .btn-delete:hover { background: #fef2f2; border-color: #ef4444; }
+    .empty { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 32px 0; }
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+    .stats span b { color: #1e293b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📋 TaskMaster</h1>
+    <p>Simple DevOps Demo App — CI/CD Pipeline Project</p>
+    <span class="badge">● Running on Kubernetes</span>
+  </header>
+
+  <div class="card">
+    <form class="add-form" action="/add" method="POST">
+      <input type="text" name="title" placeholder="Add a new task…" required autocomplete="off" />
+      <button type="submit">Add</button>
+    </form>
+
+    {% if tasks %}
+    <div class="stats">
+      <span>Total: <b>{{ tasks | length }}</b></span>
+      <span>Done: <b>{{ tasks | selectattr('done') | list | length }}</b></span>
+      <span>Pending: <b>{{ tasks | rejectattr('done') | list | length }}</b></span>
+    </div>
+    <ul class="task-list">
+      {% for task in tasks %}
+      <li class="task-item">
+        <span class="task-title {% if task.done %}done{% endif %}">{{ task.title }}</span>
+        <span class="task-date">{{ task.created }}</span>
+        <a href="/toggle/{{ task.id }}">
+          <button class="btn-toggle">{% if task.done %}Undo{% else %}Done{% endif %}</button>
+        </a>
+        <a href="/delete/{{ task.id }}">
+          <button class="btn-delete">Delete</button>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">No tasks yet. Add one above!</div>
+    {% endif %}
+  </div>
+</body>
+</html>

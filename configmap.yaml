@@ -1,0 +1,24 @@
+# ─────────────────────────────────────────────────────
+# kubernetes/configmap.yaml
+#
+# A ConfigMap stores non-sensitive configuration as
+# key-value pairs that pods can read as environment vars.
+#
+# For secrets (passwords, tokens), use a Kubernetes Secret instead.
+# ─────────────────────────────────────────────────────
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskmaster-config
+  namespace: default
+
+data:
+  # Flask environment (production mode)
+  FLASK_ENV: "production"
+
+  # Path inside the container where tasks are stored
+  TASKS_FILE: "/data/tasks.json"
+
+  # App display name (just an example of config injection)
+  APP_NAME: "TaskMaster"

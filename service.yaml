@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────
+# kubernetes/service.yaml
+#
+# A Kubernetes Service exposes the pods to traffic.
+#
+# Service types:
+#   ClusterIP  - only within the cluster (default)
+#   NodePort   - exposes on each node's IP at a fixed port ← used here
+#   LoadBalancer - cloud load balancer (GCP/AWS)
+#
+# NodePort 30007 means: http://<node-ip>:30007 reaches the app
+# ─────────────────────────────────────────────────────
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskmaster-service
+  namespace: default
+  labels:
+    app: taskmaster
+
+spec:
+  # Route traffic to pods with this label
+  selector:
+    app: taskmaster
+
+  type: NodePort
+
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80          # Port the Service listens on (inside cluster)
+      targetPort: 5000  # Port on the container (Flask/Gunicorn)
+      nodePort: 30007   # External port on each node (30000–32767 range)

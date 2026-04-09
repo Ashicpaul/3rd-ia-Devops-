@@ -1,0 +1,93 @@
+# ─────────────────────────────────────────────────────
+# kubernetes/deployment.yaml
+#
+# A Kubernetes Deployment tells the cluster:
+#   - What container image to run
+#   - How many replicas (copies) to maintain
+#   - Resource limits per container
+#   - Health check probes
+#
+# NOTE: "IMAGE_PLACEHOLDER" is replaced by the Jenkinsfile
+#       with the actual image tag at deploy time.
+# ─────────────────────────────────────────────────────
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskmaster-deployment
+  namespace: default
+  labels:
+    app: taskmaster
+    version: "1.0"
+
+spec:
+  # Number of pod replicas to keep running
+  replicas: 3
+
+  # The selector must match the pod labels below
+  selector:
+    matchLabels:
+      app: taskmaster
+
+  # Rolling update strategy: replace pods gradually
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # Allow 1 extra pod during update
+      maxUnavailable: 0  # Never take a pod offline first
+
+  # Pod template — what each replica looks like
+  template:
+    metadata:
+      labels:
+        app: taskmaster
+    spec:
+      containers:
+        - name: taskmaster
+          # IMAGE_PLACEHOLDER is substituted by Jenkins at deploy time
+          image: IMAGE_PLACEHOLDER
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 5000
+
+          # Read environment variables from ConfigMap
+          envFrom:
+            - configMapRef:
+                name: taskmaster-config
+
+          # Resource requests and limits
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "250m"
+
+          # Liveness probe: restart pod if app becomes unresponsive
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          # Readiness probe: don't send traffic until app is ready
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
+          # Mount a volume for task data persistence
+          volumeMounts:
+            - name: task-data
+              mountPath: /data
+
+      # Use an emptyDir volume (resets with pod — fine for demo)
+      volumes:
+        - name: task-data
+          emptyDir: {}
