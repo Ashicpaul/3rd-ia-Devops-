@@ -152,12 +152,27 @@
 
   # ── Post-setup summary ────────────────────────────────────
   post_tasks:
+    - name: Fetch Jenkins initial admin password
+      command: cat /var/lib/jenkins/secrets/initialAdminPassword
+      register: jenkins_password
+      changed_when: false
+      ignore_errors: true
+
+    - name: Print Jenkins admin password
+      debug:
+        msg: "Jenkins Admin Password: {{ jenkins_password.stdout }}"
+      when: jenkins_password.rc == 0
+
     - name: Print setup summary
       debug:
         msg:
+          - "══════════════════════════════════════════════════"
           - "✅ Docker installed and running"
           - "✅ Jenkins installed on port {{ jenkins_port }}"
           - "✅ kubectl {{ kubectl_version }} installed"
           - "✅ Minikube installed"
+          - "══════════════════════════════════════════════════"
           - "👉 Access Jenkins at: http://{{ ansible_host }}:{{ jenkins_port }}"
-          - "👉 Get admin password: sudo cat /var/lib/jenkins/secrets/initialAdminPassword"
+          - "👉 Jenkins Admin Password: {{ jenkins_password.stdout | default('Run: sudo cat /var/lib/jenkins/secrets/initialAdminPassword') }}"
+          - "══════════════════════════════════════════════════"
+
