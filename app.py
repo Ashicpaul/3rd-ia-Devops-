@@ -8,20 +8,24 @@ app = Flask(__name__)
 # Simple in-memory task store (no DB needed for demo)
 TASKS_FILE = os.environ.get("TASKS_FILE", "./tasks.json")
 
+
 def load_tasks():
     if os.path.exists(TASKS_FILE):
         with open(TASKS_FILE, "r") as f:
             return json.load(f)
     return []
 
+
 def save_tasks(tasks):
     with open(TASKS_FILE, "w") as f:
         json.dump(tasks, f)
+
 
 @app.route("/")
 def index():
     tasks = load_tasks()
     return render_template("index.html", tasks=tasks)
+
 
 @app.route("/add", methods=["POST"])
 def add_task():
@@ -37,6 +41,7 @@ def add_task():
         save_tasks(tasks)
     return redirect(url_for("index"))
 
+
 @app.route("/toggle/<int:task_id>")
 def toggle_task(task_id):
     tasks = load_tasks()
@@ -46,6 +51,7 @@ def toggle_task(task_id):
     save_tasks(tasks)
     return redirect(url_for("index"))
 
+
 @app.route("/delete/<int:task_id>")
 def delete_task(task_id):
     tasks = load_tasks()
@@ -53,9 +59,11 @@ def delete_task(task_id):
     save_tasks(tasks)
     return redirect(url_for("index"))
 
+
 @app.route("/health")
 def health():
     return jsonify({"status": "ok", "app": "TaskMaster", "version": "1.0.0"})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
